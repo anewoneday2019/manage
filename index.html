@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>员工达人管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6bdf 0%, #3a5bd0 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            font-size: 28px;
+            margin-right: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .share-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .share-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .share-btn i {
+            margin-right: 5px;
+        }
+        
+        .auth-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .auth-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .auth-btn i {
+            margin-right: 5px;
+        }
+        
+        .auth-status {
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn-primary {
+            background: #4a6bdf;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #3a5bd0;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .employee-list, .influencer-list, .sales-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .employee-item, .influencer-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .employee-item:hover, .influencer-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .employee-info, .influencer-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #4a6bdf;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+        
+        .details h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .details p {
+            font-size: 14px;
+            color: #6c757d;
+        }
+        
+        .employee-stats, .influencer-stats {
+            text-align: right;
+        }
+        
+        .stat-large {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #4a6bdf;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 107, 223, 0.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #4a6bdf;
+            color: #4a6bdf;
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .sales-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .sales-item:last-child {
+            border-bottom: none;
+        }
+        
+        .sales-date {
+            font-weight: 600;
+        }
+        
+        .sales-amount {
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: #4a6bdf;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        
+        .back-btn i {
+            margin-right: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #dee2e6;
+        }
+        
+        .commission-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            background: #4a6bdf;
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .rank-1 {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .rank-2 {
+            background: #6c757d;
+        }
+        
+        .rank-3 {
+            background: #cd7f32;
+        }
+        
+        .auth-required {
+            opacity: 0.6;
+            position: relative;
+        }
+        
+        .auth-required::after {
+            content: "需要权限";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .auth-required:hover::after {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats {
+                width: 100%;
+                justify-content: space-around;
+            }
+            
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-users"></i>
+                    <h1>员工达人管理系统</h1>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalEmployees">0</div>
+                        <div class="stat-label">员工总数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalInfluencers">0</div>
+                        <div class="stat-label">达人总数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalSales">¥0</div>
+                        <div class="stat-label">本月销售额</div>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="share-btn" id="share-page-btn">
+                        <i class="fas fa-share-alt"></i> 分享网页
+                    </button>
+                    <button class="auth-btn" id="auth-btn">
+                        <i class="fas fa-key"></i> 权限验证
+                    </button>
+                    <div class="auth-status" id="auth-status">未验证</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 首页 - 员工列表 -->
+        <div id="home-page" class="page">
+            <div class="page-title">
+                <span>员工管理</span>
+                <button class="btn btn-primary" id="add-employee-btn">
+                    <i class="fas fa-plus"></i> 添加员工
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>员工列表</h3>
+                    <div class="search-box">
+                        <input type="text" class="form-control" placeholder="搜索员工..." id="search-employee">
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="employee-list" id="employee-list">
+                        <!-- 员工列表将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 员工详情页 -->
+        <div id="employee-detail-page" class="page" style="display: none;">
+            <div class="page-title">
+                <div>
+                    <button class="back-btn" id="back-to-home">
+                        <i class="fas fa-arrow-left"></i> 返回员工列表
+                    </button>
+                    <span id="employee-detail-title">员工详情</span>
+                </div>
+                <div>
+                    <button class="btn btn-success" id="add-influencer-btn">
+                        <i class="fas fa-plus"></i> 添加达人
+                    </button>
+                    <button class="btn btn-primary" id="add-sales-btn">
+                        <i class="fas fa-plus"></i> 添加销售记录
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 id="employee-name">员工信息</h3>
+                    <div class="employee-stats">
+                        <div class="stat-large" id="employee-total-sales">¥0</div>
+                        <div class="stat-label">本月总销售额</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="influencers">关联达人</div>
+                        <div class="tab" data-tab="sales">销售记录</div>
+                        <div class="tab" data-tab="commission">提成计算</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="influencers-tab">
+                        <div class="influencer-list" id="influencer-list">
+                            <!-- 达人列表将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="sales-tab">
+                        <div class="sales-list" id="sales-list">
+                            <!-- 销售记录将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="commission-tab">
+                        <div class="card">
+                            <div class="card-body">
+                                <h4>提成计算</h4>
+                                <div class="form-group">
+                                    <label>本月总销售额</label>
+                                    <input type="text" class="form-control" id="total-sales-input" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>提成金额 (元)</label>
+                                    <input type="number" class="form-control" id="commission-amount" min="0" step="0.01">
+                                </div>
+                                <div class="actions">
+                                    <button class="btn btn-primary" id="save-commission-btn">保存提成</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 达人详情页 -->
+        <div id="influencer-detail-page" class="page" style="display: none;">
+            <div class="page-title">
+                <div>
+                    <button class="back-btn" id="back-to-employee">
+                        <i class="fas fa-arrow-left"></i> 返回员工详情
+                    </button>
+                    <span id="influencer-detail-title">达人详情</span>
+                </div>
+                <button class="btn btn-primary" id="add-influencer-sales-btn">
+                    <i class="fas fa-plus"></i> 添加销售记录
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 id="influencer-name">达人信息</h3>
+                    <div class="influencer-stats">
+                        <div class="stat-large" id="influencer-total-sales">¥0</div>
+                        <div class="stat-label">本月总销售额</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h4>销售记录</h4>
+                    <div class="sales-list" id="influencer-sales-list">
+                        <!-- 达人销售记录将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加员工模态框 -->
+    <div class="modal" id="add-employee-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="employee-modal-title">添加员工</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-employee-form">
+                    <div class="form-group">
+                        <label>员工姓名</label>
+                        <input type="text" class="form-control" id="employee-name-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>职位</label>
+                        <input type="text" class="form-control" id="employee-position-input">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close">取消</button>
+                <button class="btn btn-primary" id="save-employee-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加达人模态框 -->
+    <div class="modal" id="add-influencer-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="influencer-modal-title">添加达人</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-influencer-form">
+                    <div class="form-group">
+                        <label>达人名称</label>
+                        <input type="text" class="form-control" id="influencer-name-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label>平台</label>
+                        <select class="form-control" id="influencer-platform">
+                            <option value="抖音">抖音</option>
+                            <option value="快手">快手</option>
+                            <option value="淘宝直播">淘宝直播</option>
+                            <option value="小红书">小红书</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>粉丝数量</label>
+                        <input type="number" class="form-control" id="influencer-followers">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close">取消</button>
+                <button class="btn btn-primary" id="save-influencer-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加销售记录模态框 -->
+    <div class="modal" id="add-sales-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="sales-modal-title">添加销售记录</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-sales-form">
+                    <div class="form-group" id="influencer-select-group">
+                        <label>选择达人</label>
+                        <select class="form-control" id="sales-influencer-select">
+                            <!-- 达人选项将通过JavaScript动态生成 -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>销售日期</label>
+                        <input type="date" class="form-control" id="sales-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>销售金额 (元)</label>
+                        <input type="number" class="form-control" id="sales-amount" required min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>商品类别</label>
+                        <input type="text" class="form-control" id="sales-category">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close">取消</button>
+                <button class="btn btn-primary" id="save-sales-btn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认删除模态框 -->
+    <div class="modal" id="confirm-delete-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="delete-modal-title">确认删除</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="delete-message">您确定要删除此项吗？此操作无法撤销。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close">取消</button>
+                <button class="btn btn-danger" id="confirm-delete-btn">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 权限验证模态框 -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>权限验证</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>请输入权限密码以进行编辑和删除操作：</p>
+                <div class="form-group">
+                    <input type="password" class="form-control" id="auth-password" placeholder="请输入密码">
+                </div>
+                <p style="font-size: 12px; color: #6c757d; margin-top: 10px;">提示：密码为6位数字</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close">取消</button>
+                <button class="btn btn-primary" id="verify-auth-btn">验证</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 分享模态框 -->
+    <div class="modal" id="share-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>分享网页</h3>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>复制以下链接分享给其他人：</p>
+                <div class="form-group">
+                    <input type="text" class="form-control" id="share-url" readonly>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary" id="copy-url-btn">
+                        <i class="fas fa-copy"></i> 复制链接
+                    </button>
+                </div>
+                <p style="font-size: 12px; color: #6c757d; margin-top: 15px;">
+                    <i class="fas fa-info-circle"></i> 分享后，其他人可以看到相同的数据
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary close">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let employees = JSON.parse(localStorage.getItem('employees')) || [];
+        let influencers = JSON.parse(localStorage.getItem('influencers')) || [];
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        
+        // 权限控制
+        const AUTH_PASSWORD = "666888";
+        let isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+        
+        // 当前选中的员工和达人
+        let currentEmployeeId = null;
+        let currentInfluencerId = null;
+        let editingEmployeeId = null;
+        let editingInfluencerId = null;
+        let deleteItem = null;
+        
+        // 页面元素
+        const homePage = document.getElementById('home-page');
+        const employeeDetailPage = document.getElementById('employee-detail-page');
+        const influencerDetailPage = document.getElementById('influencer-detail-page');
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            updateAuthUI();
+            renderEmployeeList();
+            updateStats();
+        });
+        
+        function initializeApp() {
+            // 如果没有任何数据，添加示例数据
+            if (employees.length === 0) {
+                const sampleEmployee = {
+                    id: generateId(),
+                    name: '张经理',
+                    position: '运营经理',
+                    commission: 0,
+                    createdAt: new Date().toISOString()
+                };
+                employees.push(sampleEmployee);
+                saveData();
+            }
+        }
+        
+        function setupEventListeners() {
+            // 页面导航
+            document.getElementById('back-to-home').addEventListener('click', showHomePage);
+            document.getElementById('back-to-employee').addEventListener('click', showEmployeeDetailPage);
+            
+            // 添加员工
+            document.getElementById('add-employee-btn').addEventListener('click', showAddEmployeeModal);
+            document.getElementById('save-employee-btn').addEventListener('click', saveEmployee);
+            
+            // 添加达人
+            document.getElementById('add-influencer-btn').addEventListener('click', showAddInfluencerModal);
+            document.getElementById('save-influencer-btn').addEventListener('click', saveInfluencer);
+            
+            // 添加销售记录
+            document.getElementById('add-sales-btn').addEventListener('click', showAddSalesModal);
+            document.getElementById('add-influencer-sales-btn').addEventListener('click', showAddSalesModal);
+            document.getElementById('save-sales-btn').addEventListener('click', saveSales);
+            
+            // 保存提成
+            document.getElementById('save-commission-btn').addEventListener('click', saveCommission);
+            
+            // 权限验证
+            document.getElementById('auth-btn').addEventListener('click', showAuthModal);
+            document.getElementById('verify-auth-btn').addEventListener('click', verifyAuth);
+            
+            // 分享功能
+            document.getElementById('share-page-btn').addEventListener('click', showShareModal);
+            document.getElementById('copy-url-btn').addEventListener('click', copyShareUrl);
+            
+            // 确认删除
+            document.getElementById('confirm-delete-btn').addEventListener('click', confirmDelete);
+            
+            // 标签切换
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchTab(tabName);
+                });
+            });
+            
+            // 模态框关闭
+            document.querySelectorAll('.close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', function() {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.style.display = 'none';
+                    });
+                    editingEmployeeId = null;
+                    editingInfluencerId = null;
+                });
+            });
+            
+            // 点击模态框外部关闭
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.style.display = 'none';
+                        editingEmployeeId = null;
+                        editingInfluencerId = null;
+                    }
+                });
+            });
+            
+            // 搜索功能
+            document.getElementById('search-employee').addEventListener('input', function() {
+                renderEmployeeList();
+            });
+        }
+        
+        function showHomePage() {
+            homePage.style.display = 'block';
+            employeeDetailPage.style.display = 'none';
+            influencerDetailPage.style.display = 'none';
+            renderEmployeeList();
+            updateStats();
+        }
+        
+        function showEmployeeDetailPage(employeeId = null) {
+            if (employeeId) currentEmployeeId = employeeId;
+            
+            homePage.style.display = 'none';
+            employeeDetailPage.style.display = 'block';
+            influencerDetailPage.style.display = 'none';
+            
+            const employee = employees.find(emp => emp.id === currentEmployeeId);
+            if (employee) {
+                document.getElementById('employee-detail-title').textContent = employee.name;
+                document.getElementById('employee-name').textContent = employee.name;
+                
+                // 更新员工数据
+                updateEmployeeStats(employee.id);
+                
+                // 渲染关联达人
+                renderInfluencerList(employee.id);
+                
+                // 渲染销售记录
+                renderSalesList(employee.id);
+                
+                // 设置提成
+                document.getElementById('commission-amount').value = employee.commission || 0;
+            }
+        }
+        
+        function showInfluencerDetailPage(influencerId) {
+            currentInfluencerId = influencerId;
+            
+            homePage.style.display = 'none';
+            employeeDetailPage.style.display = 'none';
+            influencerDetailPage.style.display = 'block';
+            
+            const influencer = influencers.find(inf => inf.id === influencerId);
+            if (influencer) {
+                document.getElementById('influencer-detail-title').textContent = influencer.name;
+                document.getElementById('influencer-name').textContent = influencer.name;
+                
+                // 更新达人数据
+                updateInfluencerStats(influencerId);
+                
+                // 渲染销售记录
+                renderInfluencerSalesList(influencerId);
+            }
+        }
+        
+        function renderEmployeeList() {
+            const employeeList = document.getElementById('employee-list');
+            const searchTerm = document.getElementById('search-employee').value.toLowerCase();
+            employeeList.innerHTML = '';
+            
+            // 过滤员工
+            let filteredEmployees = employees;
+            if (searchTerm) {
+                filteredEmployees = employees.filter(emp => 
+                    emp.name.toLowerCase().includes(searchTerm) || 
+                    emp.position.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            if (filteredEmployees.length === 0) {
+                employeeList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h3>暂无员工数据</h3>
+                        <p>点击"添加员工"按钮创建第一个员工</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 按销售额排序
+            const sortedEmployees = filteredEmployees.map(employee => {
+                const employeeInfluencers = influencers.filter(inf => inf.employeeId === employee.id);
+                const employeeSales = sales.filter(sale => 
+                    employeeInfluencers.some(inf => inf.id === sale.influencerId)
+                );
+                
+                // 计算本月销售额
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+                const monthlySales = employeeSales.filter(sale => {
+                    const saleDate = new Date(sale.date);
+                    return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
+                }).reduce((sum, sale) => sum + sale.amount, 0);
+                
+                return {
+                    ...employee,
+                    monthlySales
+                };
+            }).sort((a, b) => b.monthlySales - a.monthlySales);
+            
+            sortedEmployees.forEach((employee, index) => {
+                const employeeInfluencers = influencers.filter(inf => inf.employeeId === employee.id);
+                
+                const employeeItem = document.createElement('div');
+                employeeItem.className = 'employee-item';
+                employeeItem.addEventListener('click', () => showEmployeeDetailPage(employee.id));
+                
+                // 排名徽章
+                let rankBadge = '';
+                if (index < 3) {
+                    rankBadge = `<span class="rank-badge rank-${index+1}">${index+1}</span>`;
+                }
+                
+                // 操作按钮 - 根据权限状态显示
+                let actionButtons = '';
+                if (isAuthenticated) {
+                    actionButtons = `
+                        <div class="actions">
+                            <button class="btn btn-warning btn-sm edit-employee" data-id="${employee.id}">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger btn-sm delete-employee" data-id="${employee.id}">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    actionButtons = `
+                        <div class="actions auth-required">
+                            <button class="btn btn-warning btn-sm" disabled>
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger btn-sm" disabled>
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                employeeItem.innerHTML = `
+                    <div class="employee-info">
+                        ${rankBadge}
+                        <div class="avatar">${employee.name.charAt(0)}</div>
+                        <div class="details">
+                            <h3>${employee.name}</h3>
+                            <p>${employee.position} • ${employeeInfluencers.length}个达人</p>
+                            ${actionButtons}
+                        </div>
+                    </div>
+                    <div class="employee-stats">
+                        <div class="stat-large">¥${employee.monthlySales.toLocaleString()}</div>
+                        <div class="stat-label">本月销售额</div>
+                        <div class="stat-large" style="color:#e74c3c;">¥${(employee.commission || 0).toLocaleString()}</div>
+                        <div class="stat-label">提成金额</div>
+                    </div>
+                `;
+                
+                employeeList.appendChild(employeeItem);
+            });
+            
+            // 添加编辑和删除事件（仅当已认证时）
+            if (isAuthenticated) {
+                document.querySelectorAll('.edit-employee').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const employeeId = this.getAttribute('data-id');
+                        editEmployee(employeeId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-employee').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const employeeId = this.getAttribute('data-id');
+                        showDeleteConfirm('employee', employeeId);
+                    });
+                });
+            }
+        }
+        
+        function renderInfluencerList(employeeId) {
+            const influencerList = document.getElementById('influencer-list');
+            influencerList.innerHTML = '';
+            
+            const employeeInfluencers = influencers.filter(inf => inf.employeeId === employeeId);
+            
+            if (employeeInfluencers.length === 0) {
+                influencerList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-tie"></i>
+                        <h3>暂无达人数据</h3>
+                        <p>点击"添加达人"按钮创建第一个达人</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            employeeInfluencers.forEach(influencer => {
+                // 计算本月销售额
+                const currentMonth = new Date().getMonth();
+                const currentYear = new Date().getFullYear();
+                const influencerSales = sales.filter(sale => 
+                    sale.influencerId === influencer.id && 
+                    new Date(sale.date).getMonth() === currentMonth &&
+                    new Date(sale.date).getFullYear() === currentYear
+                );
+                const monthlySales = influencerSales.reduce((sum, sale) => sum + sale.amount, 0);
+                
+                const influencerItem = document.createElement('div');
+                influencerItem.className = 'influencer-item';
+                influencerItem.addEventListener('click', () => showInfluencerDetailPage(influencer.id));
+                
+                // 操作按钮 - 根据权限状态显示
+                let actionButtons = '';
+                if (isAuthenticated) {
+                    actionButtons = `
+                        <div class="actions">
+                            <button class="btn btn-warning btn-sm edit-influencer" data-id="${influencer.id}">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger btn-sm delete-influencer" data-id="${influencer.id}">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    actionButtons = `
+                        <div class="actions auth-required">
+                            <button class="btn btn-warning btn-sm" disabled>
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-danger btn-sm" disabled>
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                influencerItem.innerHTML = `
+                    <div class="influencer-info">
+                        <div class="avatar" style="background-color: #e74c3c;">${influencer.name.charAt(0)}</div>
+                        <div class="details">
+                            <h3>${influencer.name}</h3>
+                            <p>${influencer.platform} • ${influencer.followers ? influencer.followers.toLocaleString() + '粉丝' : '粉丝数未设置'}</p>
+                            ${actionButtons}
+                        </div>
+                    </div>
+                    <div class="influencer-stats">
+                        <div class="stat-large">¥${monthlySales.toLocaleString()}</div>
+                        <div class="stat-label">本月销售额</div>
+                    </div>
+                `;
+                
+                influencerList.appendChild(influencerItem);
+            });
+            
+            // 添加编辑和删除事件（仅当已认证时）
+            if (isAuthenticated) {
+                document.querySelectorAll('.edit-influencer').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const influencerId = this.getAttribute('data-id');
+                        editInfluencer(influencerId);
+                    });
+                });
+                
+                document.querySelectorAll('.delete-influencer').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const influencerId = this.getAttribute('data-id');
+                        showDeleteConfirm('influencer', influencerId);
+                    });
+                });
+            }
+        }
+        
+        function renderSalesList(employeeId) {
+            const salesList = document.getElementById('sales-list');
+            salesList.innerHTML = '';
+            
+            const employeeInfluencers = influencers.filter(inf => inf.employeeId === employeeId);
+            const employeeSales = sales.filter(sale => 
+                employeeInfluencers.some(inf => inf.id === sale.influencerId)
+            ).sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (employeeSales.length === 0) {
+                salesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>暂无销售记录</h3>
+                        <p>点击"添加销售记录"按钮创建第一条记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            employeeSales.forEach(sale => {
+                const influencer = influencers.find(inf => inf.id === sale.influencerId);
+                const saleItem = document.createElement('div');
+                saleItem.className = 'sales-item';
+                
+                // 删除按钮 - 根据权限状态显示
+                let deleteButton = '';
+                if (isAuthenticated) {
+                    deleteButton = `
+                        <button class="btn btn-danger btn-sm delete-sales" data-id="${sale.id}" style="margin-left: 10px;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                }
+                
+                saleItem.innerHTML = `
+                    <div class="sales-date">${formatDate(sale.date)} • ${influencer.name}</div>
+                    <div class="sales-amount">
+                        ¥${sale.amount.toLocaleString()}
+                        ${deleteButton}
+                    </div>
+                `;
+                
+                salesList.appendChild(saleItem);
+            });
+            
+            // 添加删除事件（仅当已认证时）
+            if (isAuthenticated) {
+                document.querySelectorAll('.delete-sales').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const salesId = this.getAttribute('data-id');
+                        showDeleteConfirm('sales', salesId);
+                    });
+                });
+            }
+        }
+        
+        function renderInfluencerSalesList(influencerId) {
+            const salesList = document.getElementById('influencer-sales-list');
+            salesList.innerHTML = '';
+            
+            const influencerSales = sales.filter(sale => sale.influencerId === influencerId)
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (influencerSales.length === 0) {
+                salesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>暂无销售记录</h3>
+                        <p>点击"添加销售记录"按钮创建第一条记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            influencerSales.forEach(sale => {
+                const saleItem = document.createElement('div');
+                saleItem.className = 'sales-item';
+                
+                // 删除按钮 - 根据权限状态显示
+                let deleteButton = '';
+                if (isAuthenticated) {
+                    deleteButton = `
+                        <button class="btn btn-danger btn-sm delete-sales" data-id="${sale.id}" style="margin-left: 10px;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    `;
+                }
+                
+                saleItem.innerHTML = `
+                    <div class="sales-date">${formatDate(sale.date)}</div>
+                    <div class="sales-amount">
+                        ¥${sale.amount.toLocaleString()}
+                        ${deleteButton}
+                    </div>
+                `;
+                
+                salesList.appendChild(saleItem);
+            });
+            
+            // 添加删除事件（仅当已认证时）
+            if (isAuthenticated) {
+                document.querySelectorAll('.delete-sales').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const salesId = this.getAttribute('data-id');
+                        showDeleteConfirm('sales', salesId);
+                    });
+                });
+            }
+        }
+        
+        function showAddEmployeeModal() {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能添加员工');
+                showAuthModal();
+                return;
+            }
+            
+            document.getElementById('employee-modal-title').textContent = '添加员工';
+            document.getElementById('add-employee-modal').style.display = 'flex';
+            document.getElementById('add-employee-form').reset();
+            editingEmployeeId = null;
+        }
+        
+        function showAddInfluencerModal() {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能添加达人');
+                showAuthModal();
+                return;
+            }
+            
+            document.getElementById('influencer-modal-title').textContent = '添加达人';
+            document.getElementById('add-influencer-modal').style.display = 'flex';
+            document.getElementById('add-influencer-form').reset();
+            editingInfluencerId = null;
+        }
+        
+        function showAddSalesModal() {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能添加销售记录');
+                showAuthModal();
+                return;
+            }
+            
+            const modal = document.getElementById('add-sales-modal');
+            const title = document.getElementById('sales-modal-title');
+            const influencerSelectGroup = document.getElementById('influencer-select-group');
+            
+            if (currentInfluencerId) {
+                // 在达人详情页添加销售记录
+                title.textContent = '添加销售记录';
+                influencerSelectGroup.style.display = 'none';
+            } else {
+                // 在员工详情页添加销售记录
+                title.textContent = '添加销售记录';
+                influencerSelectGroup.style.display = 'block';
+                
+                // 填充达人选择框
+                const select = document.getElementById('sales-influencer-select');
+                select.innerHTML = '';
+                
+                const employeeInfluencers = influencers.filter(inf => inf.employeeId === currentEmployeeId);
+                employeeInfluencers.forEach(influencer => {
+                    const option = document.createElement('option');
+                    option.value = influencer.id;
+                    option.textContent = influencer.name;
+                    select.appendChild(option);
+                });
+            }
+            
+            // 设置默认日期为今天
+            document.getElementById('sales-date').valueAsDate = new Date();
+            
+            modal.style.display = 'flex';
+            document.getElementById('add-sales-form').reset();
+        }
+        
+        function editEmployee(employeeId) {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能编辑员工');
+                showAuthModal();
+                return;
+            }
+            
+            const employee = employees.find(emp => emp.id === employeeId);
+            if (!employee) return;
+            
+            document.getElementById('employee-modal-title').textContent = '编辑员工';
+            document.getElementById('employee-name-input').value = employee.name;
+            document.getElementById('employee-position-input').value = employee.position;
+            
+            editingEmployeeId = employeeId;
+            document.getElementById('add-employee-modal').style.display = 'flex';
+        }
+        
+        function editInfluencer(influencerId) {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能编辑达人');
+                showAuthModal();
+                return;
+            }
+            
+            const influencer = influencers.find(inf => inf.id === influencerId);
+            if (!influencer) return;
+            
+            document.getElementById('influencer-modal-title').textContent = '编辑达人';
+            document.getElementById('influencer-name-input').value = influencer.name;
+            document.getElementById('influencer-platform').value = influencer.platform;
+            document.getElementById('influencer-followers').value = influencer.followers || '';
+            
+            editingInfluencerId = influencerId;
+            document.getElementById('add-influencer-modal').style.display = 'flex';
+        }
+        
+        function saveEmployee() {
+            const name = document.getElementById('employee-name-input').value.trim();
+            const position = document.getElementById('employee-position-input').value.trim();
+            
+            if (!name) {
+                alert('请输入员工姓名');
+                return;
+            }
+            
+            if (editingEmployeeId) {
+                // 编辑现有员工
+                const index = employees.findIndex(emp => emp.id === editingEmployeeId);
+                if (index !== -1) {
+                    employees[index].name = name;
+                    employees[index].position = position || '未设置';
+                }
+            } else {
+                // 添加新员工
+                const newEmployee = {
+                    id: generateId(),
+                    name,
+                    position: position || '未设置',
+                    commission: 0,
+                    createdAt: new Date().toISOString()
+                };
+                
+                employees.push(newEmployee);
+            }
+            
+            saveData();
+            renderEmployeeList();
+            updateStats();
+            document.getElementById('add-employee-modal').style.display = 'none';
+            editingEmployeeId = null;
+        }
+        
+        function saveInfluencer() {
+            const name = document.getElementById('influencer-name-input').value.trim();
+            const platform = document.getElementById('influencer-platform').value;
+            const followers = parseInt(document.getElementById('influencer-followers').value) || 0;
+            
+            if (!name) {
+                alert('请输入达人名称');
+                return;
+            }
+            
+            if (editingInfluencerId) {
+                // 编辑现有达人
+                const index = influencers.findIndex(inf => inf.id === editingInfluencerId);
+                if (index !== -1) {
+                    influencers[index].name = name;
+                    influencers[index].platform = platform;
+                    influencers[index].followers = followers;
+                }
+            } else {
+                // 添加新达人
+                const newInfluencer = {
+                    id: generateId(),
+                    name,
+                    platform,
+                    followers,
+                    employeeId: currentEmployeeId,
+                    createdAt: new Date().toISOString()
+                };
+                
+                influencers.push(newInfluencer);
+            }
+            
+            saveData();
+            renderInfluencerList(currentEmployeeId);
+            updateStats();
+            document.getElementById('add-influencer-modal').style.display = 'none';
+            editingInfluencerId = null;
+        }
+        
+        function saveSales() {
+            let influencerId;
+            
+            if (currentInfluencerId) {
+                // 在达人详情页添加
+                influencerId = currentInfluencerId;
+            } else {
+                // 在员工详情页添加
+                influencerId = document.getElementById('sales-influencer-select').value;
+                if (!influencerId) {
+                    alert('请选择达人');
+                    return;
+                }
+            }
+            
+            const date = document.getElementById('sales-date').value;
+            const amount = parseFloat(document.getElementById('sales-amount').value);
+            const category = document.getElementById('sales-category').value.trim();
+            
+            if (!date || !amount || amount <= 0) {
+                alert('请填写完整的销售信息');
+                return;
+            }
+            
+            const newSale = {
+                id: generateId(),
+                influencerId,
+                date,
+                amount,
+                category: category || '未分类',
+                createdAt: new Date().toISOString()
+            };
+            
+            sales.push(newSale);
+            saveData();
+            
+            if (currentInfluencerId) {
+                updateInfluencerStats(currentInfluencerId);
+                renderInfluencerSalesList(currentInfluencerId);
+            } else {
+                updateEmployeeStats(currentEmployeeId);
+                renderSalesList(currentEmployeeId);
+            }
+            
+            updateStats();
+            document.getElementById('add-sales-modal').style.display = 'none';
+        }
+        
+        function saveCommission() {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能设置提成');
+                showAuthModal();
+                return;
+            }
+            
+            const employee = employees.find(emp => emp.id === currentEmployeeId);
+            if (!employee) return;
+            
+            const commissionAmount = parseFloat(document.getElementById('commission-amount').value) || 0;
+            
+            employee.commission = commissionAmount;
+            saveData();
+            
+            alert('提成金额已保存！');
+            renderEmployeeList();
+        }
+        
+        function showDeleteConfirm(type, id) {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能删除');
+                showAuthModal();
+                return;
+            }
+            
+            deleteItem = { type, id };
+            
+            let message = '';
+            let title = '';
+            
+            if (type === 'employee') {
+                const employee = employees.find(emp => emp.id === id);
+                title = '删除员工';
+                message = `您确定要删除员工 "${employee.name}" 吗？此操作将同时删除该员工关联的所有达人和销售记录，此操作无法撤销。`;
+            } else if (type === 'influencer') {
+                const influencer = influencers.find(inf => inf.id === id);
+                title = '删除达人';
+                message = `您确定要删除达人 "${influencer.name}" 吗？此操作将同时删除该达人的所有销售记录，此操作无法撤销。`;
+            } else if (type === 'sales') {
+                const sale = sales.find(s => s.id === id);
+                title = '删除销售记录';
+                message = `您确定要删除 ${formatDate(sale.date)} 的销售记录 (¥${sale.amount}) 吗？此操作无法撤销。`;
+            }
+            
+            document.getElementById('delete-modal-title').textContent = title;
+            document.getElementById('delete-message').textContent = message;
+            document.getElementById('confirm-delete-modal').style.display = 'flex';
+        }
+        
+        function confirmDelete() {
+            if (!deleteItem) return;
+            
+            const { type, id } = deleteItem;
+            
+            if (type === 'employee') {
+                // 删除员工及其关联的达人和销售记录
+                const employeeInfluencers = influencers.filter(inf => inf.employeeId === id);
+                const influencerIds = employeeInfluencers.map(inf => inf.id);
+                
+                // 删除销售记录
+                sales = sales.filter(sale => !influencerIds.includes(sale.influencerId));
+                // 删除达人
+                influencers = influencers.filter(inf => inf.employeeId !== id);
+                // 删除员工
+                employees = employees.filter(emp => emp.id !== id);
+                
+                if (currentEmployeeId === id) {
+                    showHomePage();
+                }
+            } else if (type === 'influencer') {
+                // 删除达人及其销售记录
+                sales = sales.filter(sale => sale.influencerId !== id);
+                influencers = influencers.filter(inf => inf.id !== id);
+                
+                if (currentInfluencerId === id) {
+                    showEmployeeDetailPage();
+                }
+            } else if (type === 'sales') {
+                // 删除销售记录
+                sales = sales.filter(sale => sale.id !== id);
+                
+                if (currentInfluencerId) {
+                    updateInfluencerStats(currentInfluencerId);
+                    renderInfluencerSalesList(currentInfluencerId);
+                } else {
+                    updateEmployeeStats(currentEmployeeId);
+                    renderSalesList(currentEmployeeId);
+                }
+            }
+            
+            saveData();
+            renderEmployeeList();
+            updateStats();
+            document.getElementById('confirm-delete-modal').style.display = 'none';
+            deleteItem = null;
+        }
+        
+        function showAuthModal() {
+            document.getElementById('auth-modal').style.display = 'flex';
+            document.getElementById('auth-password').value = '';
+        }
+        
+        function verifyAuth() {
+            const password = document.getElementById('auth-password').value;
+            
+            if (password === AUTH_PASSWORD) {
+                isAuthenticated = true;
+                localStorage.setItem('isAuthenticated', 'true');
+                updateAuthUI();
+                document.getElementById('auth-modal').style.display = 'none';
+                alert('权限验证成功！您现在可以进行编辑和删除操作。');
+                
+                // 重新渲染页面以显示操作按钮
+                if (homePage.style.display !== 'none') {
+                    renderEmployeeList();
+                } else if (employeeDetailPage.style.display !== 'none') {
+                    renderInfluencerList(currentEmployeeId);
+                    renderSalesList(currentEmployeeId);
+                } else if (influencerDetailPage.style.display !== 'none') {
+                    renderInfluencerSalesList(currentInfluencerId);
+                }
+            } else {
+                alert('密码错误，请重试！');
+                document.getElementById('auth-password').value = '';
+                document.getElementById('auth-password').focus();
+            }
+        }
+        
+        function showShareModal() {
+            document.getElementById('share-modal').style.display = 'flex';
+            document.getElementById('share-url').value = window.location.href;
+        }
+        
+        function copyShareUrl() {
+            const urlInput = document.getElementById('share-url');
+            urlInput.select();
+            document.execCommand('copy');
+            alert('链接已复制到剪贴板！');
+        }
+        
+        function updateAuthUI() {
+            const authStatus = document.getElementById('auth-status');
+            if (isAuthenticated) {
+                authStatus.textContent = '已验证';
+                authStatus.style.background = 'rgba(40, 167, 69, 0.3)';
+            } else {
+                authStatus.textContent = '未验证';
+                authStatus.style.background = 'rgba(255, 193, 7, 0.3)';
+            }
+        }
+        
+        function updateEmployeeStats(employeeId) {
+            const employeeInfluencers = influencers.filter(inf => inf.employeeId === employeeId);
+            const employeeSales = sales.filter(sale => 
+                employeeInfluencers.some(inf => inf.id === sale.influencerId)
+            );
+            
+            // 计算本月销售额
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlySales = employeeSales.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
+            }).reduce((sum, sale) => sum + sale.amount, 0);
+            
+            document.getElementById('employee-total-sales').textContent = `¥${monthlySales.toLocaleString()}`;
+            document.getElementById('total-sales-input').value = `¥${monthlySales.toLocaleString()}`;
+        }
+        
+        function updateInfluencerStats(influencerId) {
+            // 计算本月销售额
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlySales = sales.filter(sale => 
+                sale.influencerId === influencerId &&
+                new Date(sale.date).getMonth() === currentMonth &&
+                new Date(sale.date).getFullYear() === currentYear
+            ).reduce((sum, sale) => sum + sale.amount, 0);
+            
+            document.getElementById('influencer-total-sales').textContent = `¥${monthlySales.toLocaleString()}`;
+        }
+        
+        function switchTab(tabName) {
+            // 更新标签状态
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+            
+            // 更新内容显示
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        function updateStats() {
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('totalInfluencers').textContent = influencers.length;
+            
+            // 计算本月总销售额
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const totalMonthlySales = sales.filter(sale => {
+                const saleDate = new Date(sale.date);
+                return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
+            }).reduce((sum, sale) => sum + sale.amount, 0);
+            
+            document.getElementById('totalSales').textContent = `¥${totalMonthlySales.toLocaleString()}`;
+        }
+        
+        function saveData() {
+            localStorage.setItem('employees', JSON.stringify(employees));
+            localStorage.setItem('influencers', JSON.stringify(influencers));
+            localStorage.setItem('sales', JSON.stringify(sales));
+        }
+        
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>
