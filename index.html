@@ -123,11 +123,13 @@
         .stat-value {
             font-size: 24px;
             font-weight: 700;
+            color: white;
         }
         
         .stat-label {
             font-size: 14px;
             opacity: 0.9;
+            color: white;
         }
         
         .page-title {
@@ -342,7 +344,7 @@
             background: white;
             border-radius: 10px;
             width: 90%;
-            max-width: 500px;
+            max-width: 600px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
         }
         
@@ -356,6 +358,8 @@
         
         .modal-body {
             padding: 20px;
+            max-height: 70vh;
+            overflow-y: auto;
         }
         
         .modal-footer {
@@ -421,6 +425,12 @@
             font-weight: 600;
         }
         
+        .sales-commission {
+            color: #e74c3c;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+        
         .back-btn {
             background: none;
             border: none;
@@ -482,6 +492,115 @@
             background: #cd7f32;
         }
         
+        .date-filter {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .date-filter h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        
+        .date-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .date-option {
+            padding: 8px 15px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .date-option.active {
+            background: #4a6bdf;
+            color: white;
+            border-color: #4a6bdf;
+        }
+        
+        .date-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        /* 新增样式 */
+        .product-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .product-name {
+            flex: 2;
+        }
+        
+        .product-amount {
+            flex: 1;
+        }
+        
+        .remove-product {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .add-product-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .time-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .time-input input {
+            flex: 1;
+        }
+        
+        .total-amount {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .sales-actions {
+            display: flex;
+            gap: 5px;
+            margin-left: 10px;
+        }
+        
         .auth-required {
             opacity: 0.6;
             position: relative;
@@ -525,6 +644,24 @@
             .actions {
                 flex-direction: column;
             }
+            
+            .date-range {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .product-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .product-name, .product-amount {
+                width: 100%;
+            }
+            
+            .sales-actions {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -547,7 +684,7 @@
                     </div>
                     <div class="stat-item">
                         <div class="stat-value" id="totalSales">¥0</div>
-                        <div class="stat-label">本月销售额</div>
+                        <div class="stat-label">销售额</div>
                     </div>
                 </div>
                 <div class="header-actions">
@@ -562,6 +699,23 @@
             </div>
         </header>
 
+        <!-- 时间筛选 -->
+        <div class="date-filter">
+            <h3><i class="fas fa-calendar-alt"></i> 时间筛选</h3>
+            <div class="date-options">
+                <div class="date-option active" data-range="month">本月</div>
+                <div class="date-option" data-range="week">本周</div>
+                <div class="date-option" data-range="today">今天</div>
+                <div class="date-option" data-range="custom">自定义</div>
+            </div>
+            <div class="date-range" id="custom-date-range" style="display: none;">
+                <input type="date" class="form-control" id="start-date">
+                <span>至</span>
+                <input type="date" class="form-control" id="end-date">
+                <button class="btn btn-primary" id="apply-date-range">应用</button>
+            </div>
+        </div>
+
         <!-- 首页 - 员工列表 -->
         <div id="home-page" class="page">
             <div class="page-title">
@@ -574,9 +728,6 @@
             <div class="card">
                 <div class="card-header">
                     <h3>员工列表</h3>
-                    <div class="search-box">
-                        <input type="text" class="form-control" placeholder="搜索员工..." id="search-employee">
-                    </div>
                 </div>
                 <div class="card-body">
                     <div class="employee-list" id="employee-list">
@@ -610,14 +761,13 @@
                     <h3 id="employee-name">员工信息</h3>
                     <div class="employee-stats">
                         <div class="stat-large" id="employee-total-sales">¥0</div>
-                        <div class="stat-label">本月总销售额</div>
+                        <div class="stat-label">总销售额</div>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="tabs">
                         <div class="tab active" data-tab="influencers">关联达人</div>
                         <div class="tab" data-tab="sales">销售记录</div>
-                        <div class="tab" data-tab="commission">提成计算</div>
                     </div>
                     
                     <div class="tab-content active" id="influencers-tab">
@@ -629,25 +779,6 @@
                     <div class="tab-content" id="sales-tab">
                         <div class="sales-list" id="sales-list">
                             <!-- 销售记录将通过JavaScript动态生成 -->
-                        </div>
-                    </div>
-                    
-                    <div class="tab-content" id="commission-tab">
-                        <div class="card">
-                            <div class="card-body">
-                                <h4>提成计算</h4>
-                                <div class="form-group">
-                                    <label>本月总销售额</label>
-                                    <input type="text" class="form-control" id="total-sales-input" readonly>
-                                </div>
-                                <div class="form-group">
-                                    <label>提成金额 (元)</label>
-                                    <input type="number" class="form-control" id="commission-amount" min="0" step="0.01">
-                                </div>
-                                <div class="actions">
-                                    <button class="btn btn-primary" id="save-commission-btn">保存提成</button>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -673,7 +804,7 @@
                     <h3 id="influencer-name">达人信息</h3>
                     <div class="influencer-stats">
                         <div class="stat-large" id="influencer-total-sales">¥0</div>
-                        <div class="stat-label">本月总销售额</div>
+                        <div class="stat-label">总销售额</div>
                     </div>
                 </div>
                 <div class="card-body">
@@ -747,7 +878,7 @@
         </div>
     </div>
 
-    <!-- 添加销售记录模态框 -->
+    <!-- 添加/编辑销售记录模态框 -->
     <div class="modal" id="add-sales-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -764,15 +895,24 @@
                     </div>
                     <div class="form-group">
                         <label>销售日期</label>
-                        <input type="date" class="form-control" id="sales-date" required>
+                        <div class="time-input">
+                            <input type="date" class="form-control" id="sales-date" required>
+                            <input type="time" class="form-control" id="sales-time" required>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label>销售金额 (元)</label>
-                        <input type="number" class="form-control" id="sales-amount" required min="0">
+                        <label>商品列表</label>
+                        <div id="product-list">
+                            <!-- 商品列表将通过JavaScript动态生成 -->
+                        </div>
+                        <button type="button" class="add-product-btn" id="add-product-btn">
+                            <i class="fas fa-plus"></i> 添加商品
+                        </button>
+                        <div class="total-amount" id="total-amount-display">总金额: ¥0</div>
                     </div>
                     <div class="form-group">
-                        <label>商品类别</label>
-                        <input type="text" class="form-control" id="sales-category">
+                        <label>提成金额 (元)</label>
+                        <input type="number" class="form-control" id="sales-commission" min="0" step="0.01">
                     </div>
                 </form>
             </div>
@@ -864,11 +1004,17 @@
         const AUTH_PASSWORD = "666888";
         let isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
         
+        // 时间筛选
+        let currentDateRange = 'month'; // 默认本月
+        let startDate = null;
+        let endDate = null;
+        
         // 当前选中的员工和达人
         let currentEmployeeId = null;
         let currentInfluencerId = null;
         let editingEmployeeId = null;
         let editingInfluencerId = null;
+        let editingSalesId = null;
         let deleteItem = null;
         
         // 页面元素
@@ -881,6 +1027,7 @@
             await initializeApp();
             setupEventListeners();
             updateAuthUI();
+            setupDateFilter();
             renderEmployeeList();
             updateStats();
         });
@@ -1022,9 +1169,6 @@
             document.getElementById('add-influencer-sales-btn').addEventListener('click', showAddSalesModal);
             document.getElementById('save-sales-btn').addEventListener('click', saveSales);
             
-            // 保存提成
-            document.getElementById('save-commission-btn').addEventListener('click', saveCommission);
-            
             // 权限验证
             document.getElementById('auth-btn').addEventListener('click', showAuthModal);
             document.getElementById('verify-auth-btn').addEventListener('click', verifyAuth);
@@ -1052,6 +1196,7 @@
                     });
                     editingEmployeeId = null;
                     editingInfluencerId = null;
+                    editingSalesId = null;
                 });
             });
             
@@ -1062,14 +1207,119 @@
                         this.style.display = 'none';
                         editingEmployeeId = null;
                         editingInfluencerId = null;
+                        editingSalesId = null;
                     }
                 });
             });
             
-            // 搜索功能
-            document.getElementById('search-employee').addEventListener('input', function() {
-                renderEmployeeList();
+            // 添加商品按钮事件
+            document.getElementById('add-product-btn').addEventListener('click', function() {
+                addProductItem();
             });
+        }
+        
+        function setupDateFilter() {
+            // 日期选项点击事件
+            document.querySelectorAll('.date-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // 更新活动状态
+                    document.querySelectorAll('.date-option').forEach(opt => {
+                        opt.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // 获取日期范围
+                    currentDateRange = this.getAttribute('data-range');
+                    
+                    // 显示/隐藏自定义日期范围
+                    const customRange = document.getElementById('custom-date-range');
+                    if (currentDateRange === 'custom') {
+                        customRange.style.display = 'flex';
+                    } else {
+                        customRange.style.display = 'none';
+                        updateDateRange();
+                        renderEmployeeList();
+                        updateStats();
+                    }
+                });
+            });
+            
+            // 应用自定义日期范围
+            document.getElementById('apply-date-range').addEventListener('click', function() {
+                startDate = document.getElementById('start-date').value;
+                endDate = document.getElementById('end-date').value;
+                
+                if (!startDate || !endDate) {
+                    alert('请选择开始日期和结束日期');
+                    return;
+                }
+                
+                if (startDate > endDate) {
+                    alert('开始日期不能晚于结束日期');
+                    return;
+                }
+                
+                updateDateRange();
+                renderEmployeeList();
+                updateStats();
+            });
+            
+            // 自定义日期范围自动应用
+            document.getElementById('start-date').addEventListener('change', function() {
+                if (currentDateRange === 'custom') {
+                    startDate = this.value;
+                    const endDateInput = document.getElementById('end-date');
+                    if (startDate && endDateInput.value) {
+                        endDate = endDateInput.value;
+                        if (startDate <= endDate) {
+                            updateDateRange();
+                            renderEmployeeList();
+                            updateStats();
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('end-date').addEventListener('change', function() {
+                if (currentDateRange === 'custom') {
+                    endDate = this.value;
+                    const startDateInput = document.getElementById('start-date');
+                    if (endDate && startDateInput.value) {
+                        startDate = startDateInput.value;
+                        if (startDate <= endDate) {
+                            updateDateRange();
+                            renderEmployeeList();
+                            updateStats();
+                        }
+                    }
+                }
+            });
+            
+            // 初始化日期范围
+            updateDateRange();
+        }
+        
+        function updateDateRange() {
+            const today = new Date();
+            
+            switch (currentDateRange) {
+                case 'today':
+                    startDate = formatDate(today);
+                    endDate = formatDate(today);
+                    break;
+                case 'week':
+                    const weekStart = new Date(today);
+                    weekStart.setDate(today.getDate() - today.getDay());
+                    startDate = formatDate(weekStart);
+                    endDate = formatDate(today);
+                    break;
+                case 'month':
+                    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+                    startDate = formatDate(monthStart);
+                    endDate = formatDate(today);
+                    break;
+                // custom 范围已经在 apply 时设置
+            }
         }
         
         function showHomePage() {
@@ -1100,9 +1350,6 @@
                 
                 // 渲染销售记录
                 renderSalesList(employee.id);
-                
-                // 设置提成
-                document.getElementById('commission-amount').value = employee.commission || 0;
             }
         }
         
@@ -1128,19 +1375,9 @@
         
         function renderEmployeeList() {
             const employeeList = document.getElementById('employee-list');
-            const searchTerm = document.getElementById('search-employee').value.toLowerCase();
             employeeList.innerHTML = '';
             
-            // 过滤员工
-            let filteredEmployees = employees;
-            if (searchTerm) {
-                filteredEmployees = employees.filter(emp => 
-                    emp.name.toLowerCase().includes(searchTerm) || 
-                    emp.position.toLowerCase().includes(searchTerm)
-                );
-            }
-            
-            if (filteredEmployees.length === 0) {
+            if (employees.length === 0) {
                 employeeList.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-users"></i>
@@ -1152,25 +1389,27 @@
             }
             
             // 按销售额排序
-            const sortedEmployees = filteredEmployees.map(employee => {
+            const sortedEmployees = employees.map(employee => {
                 const employeeInfluencers = influencers.filter(inf => inf.employee_id === employee.id);
                 const employeeSales = sales.filter(sale => 
                     employeeInfluencers.some(inf => inf.id === sale.influencer_id)
                 );
                 
-                // 计算本月销售额
-                const currentMonth = new Date().getMonth();
-                const currentYear = new Date().getFullYear();
-                const monthlySales = employeeSales.filter(sale => {
-                    const saleDate = new Date(sale.date);
-                    return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
-                }).reduce((sum, sale) => sum + sale.amount, 0);
+                // 计算筛选日期范围内的销售额和提成
+                const filteredSales = employeeSales.filter(sale => {
+                    const saleDate = sale.date;
+                    return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+                });
+                
+                const totalSales = filteredSales.reduce((sum, sale) => sum + sale.amount, 0);
+                const totalCommission = filteredSales.reduce((sum, sale) => sum + (sale.commission || 0), 0);
                 
                 return {
                     ...employee,
-                    monthlySales
+                    totalSales,
+                    totalCommission
                 };
-            }).sort((a, b) => b.monthlySales - a.monthlySales);
+            }).sort((a, b) => b.totalSales - a.totalSales);
             
             sortedEmployees.forEach((employee, index) => {
                 const employeeInfluencers = influencers.filter(inf => inf.employee_id === employee.id);
@@ -1222,9 +1461,9 @@
                         </div>
                     </div>
                     <div class="employee-stats">
-                        <div class="stat-large">¥${employee.monthlySales.toLocaleString()}</div>
-                        <div class="stat-label">本月销售额</div>
-                        <div class="stat-large" style="color:#e74c3c;">¥${(employee.commission || 0).toLocaleString()}</div>
+                        <div class="stat-large">¥${employee.totalSales.toLocaleString()}</div>
+                        <div class="stat-label">销售额</div>
+                        <div class="stat-large" style="color:#e74c3c;">¥${employee.totalCommission.toLocaleString()}</div>
                         <div class="stat-label">提成金额</div>
                     </div>
                 `;
@@ -1270,15 +1509,17 @@
             }
             
             employeeInfluencers.forEach(influencer => {
-                // 计算本月销售额
-                const currentMonth = new Date().getMonth();
-                const currentYear = new Date().getFullYear();
+                // 计算筛选日期范围内的销售额
                 const influencerSales = sales.filter(sale => 
-                    sale.influencer_id === influencer.id && 
-                    new Date(sale.date).getMonth() === currentMonth &&
-                    new Date(sale.date).getFullYear() === currentYear
+                    sale.influencer_id === influencer.id
                 );
-                const monthlySales = influencerSales.reduce((sum, sale) => sum + sale.amount, 0);
+                
+                const filteredSales = influencerSales.filter(sale => {
+                    const saleDate = sale.date;
+                    return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+                });
+                
+                const totalSales = filteredSales.reduce((sum, sale) => sum + sale.amount, 0);
                 
                 const influencerItem = document.createElement('div');
                 influencerItem.className = 'influencer-item';
@@ -1320,8 +1561,8 @@
                         </div>
                     </div>
                     <div class="influencer-stats">
-                        <div class="stat-large">¥${monthlySales.toLocaleString()}</div>
-                        <div class="stat-label">本月销售额</div>
+                        <div class="stat-large">¥${totalSales.toLocaleString()}</div>
+                        <div class="stat-label">销售额</div>
                     </div>
                 `;
                 
@@ -1355,9 +1596,15 @@
             const employeeInfluencers = influencers.filter(inf => inf.employee_id === employeeId);
             const employeeSales = sales.filter(sale => 
                 employeeInfluencers.some(inf => inf.id === sale.influencer_id)
-            ).sort((a, b) => new Date(b.date) - new Date(a.date));
+            ).sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
             
-            if (employeeSales.length === 0) {
+            // 筛选日期范围内的销售记录
+            const filteredSales = employeeSales.filter(sale => {
+                const saleDate = sale.date;
+                return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+            });
+            
+            if (filteredSales.length === 0) {
                 salesList.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-chart-line"></i>
@@ -1368,34 +1615,59 @@
                 return;
             }
             
-            employeeSales.forEach(sale => {
+            filteredSales.forEach(sale => {
                 const influencer = influencers.find(inf => inf.id === sale.influencer_id);
                 const saleItem = document.createElement('div');
                 saleItem.className = 'sales-item';
                 
-                // 删除按钮 - 根据权限状态显示
-                let deleteButton = '';
+                // 操作按钮 - 根据权限状态显示
+                let actionButtons = '';
                 if (isAuthenticated) {
-                    deleteButton = `
-                        <button class="btn btn-danger btn-sm delete-sales" data-id="${sale.id}" style="margin-left: 10px;">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                    actionButtons = `
+                        <div class="sales-actions">
+                            <button class="btn btn-warning btn-sm edit-sales" data-id="${sale.id}">
+                                <i class="fas fa-edit"></i> 修改
+                            </button>
+                            <button class="btn btn-danger btn-sm delete-sales" data-id="${sale.id}">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    actionButtons = `
+                        <div class="sales-actions auth-required">
+                            <button class="btn btn-warning btn-sm" disabled>
+                                <i class="fas fa-edit"></i> 修改
+                            </button>
+                            <button class="btn btn-danger btn-sm" disabled>
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
                     `;
                 }
                 
                 saleItem.innerHTML = `
-                    <div class="sales-date">${formatDate(sale.date)} • ${influencer.name}</div>
-                    <div class="sales-amount">
-                        ¥${sale.amount.toLocaleString()}
-                        ${deleteButton}
+                    <div class="sales-date">${formatDate(sale.date)} ${sale.time} • ${influencer.name}</div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="sales-amount">¥${sale.amount.toLocaleString()}</div>
+                        <div class="sales-commission">提成: ¥${(sale.commission || 0).toLocaleString()}</div>
+                        ${actionButtons}
                     </div>
                 `;
                 
                 salesList.appendChild(saleItem);
             });
             
-            // 添加删除事件（仅当已认证时）
+            // 添加编辑和删除事件（仅当已认证时）
             if (isAuthenticated) {
+                document.querySelectorAll('.edit-sales').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const salesId = this.getAttribute('data-id');
+                        editSales(salesId);
+                    });
+                });
+                
                 document.querySelectorAll('.delete-sales').forEach(btn => {
                     btn.addEventListener('click', function(e) {
                         e.stopPropagation();
@@ -1411,9 +1683,15 @@
             salesList.innerHTML = '';
             
             const influencerSales = sales.filter(sale => sale.influencer_id === influencerId)
-                .sort((a, b) => new Date(b.date) - new Date(a.date));
+                .sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
             
-            if (influencerSales.length === 0) {
+            // 筛选日期范围内的销售记录
+            const filteredSales = influencerSales.filter(sale => {
+                const saleDate = sale.date;
+                return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+            });
+            
+            if (filteredSales.length === 0) {
                 salesList.innerHTML = `
                     <div class="empty-state">
                         <i class="fas fa-chart-line"></i>
@@ -1424,33 +1702,58 @@
                 return;
             }
             
-            influencerSales.forEach(sale => {
+            filteredSales.forEach(sale => {
                 const saleItem = document.createElement('div');
                 saleItem.className = 'sales-item';
                 
-                // 删除按钮 - 根据权限状态显示
-                let deleteButton = '';
+                // 操作按钮 - 根据权限状态显示
+                let actionButtons = '';
                 if (isAuthenticated) {
-                    deleteButton = `
-                        <button class="btn btn-danger btn-sm delete-sales" data-id="${sale.id}" style="margin-left: 10px;">
-                            <i class="fas fa-trash"></i>
-                        </button>
+                    actionButtons = `
+                        <div class="sales-actions">
+                            <button class="btn btn-warning btn-sm edit-sales" data-id="${sale.id}">
+                                <i class="fas fa-edit"></i> 修改
+                            </button>
+                            <button class="btn btn-danger btn-sm delete-sales" data-id="${sale.id}">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    actionButtons = `
+                        <div class="sales-actions auth-required">
+                            <button class="btn btn-warning btn-sm" disabled>
+                                <i class="fas fa-edit"></i> 修改
+                            </button>
+                            <button class="btn btn-danger btn-sm" disabled>
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
                     `;
                 }
                 
                 saleItem.innerHTML = `
-                    <div class="sales-date">${formatDate(sale.date)}</div>
-                    <div class="sales-amount">
-                        ¥${sale.amount.toLocaleString()}
-                        ${deleteButton}
+                    <div class="sales-date">${formatDate(sale.date)} ${sale.time}</div>
+                    <div style="display: flex; align-items: center;">
+                        <div class="sales-amount">¥${sale.amount.toLocaleString()}</div>
+                        <div class="sales-commission">提成: ¥${(sale.commission || 0).toLocaleString()}</div>
+                        ${actionButtons}
                     </div>
                 `;
                 
                 salesList.appendChild(saleItem);
             });
             
-            // 添加删除事件（仅当已认证时）
+            // 添加编辑和删除事件（仅当已认证时）
             if (isAuthenticated) {
+                document.querySelectorAll('.edit-sales').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const salesId = this.getAttribute('data-id');
+                        editSales(salesId);
+                    });
+                });
+                
                 document.querySelectorAll('.delete-sales').forEach(btn => {
                     btn.addEventListener('click', function(e) {
                         e.stopPropagation();
@@ -1521,10 +1824,15 @@
             }
             
             // 设置默认日期为今天
-            document.getElementById('sales-date').valueAsDate = new Date();
+            const now = new Date();
+            document.getElementById('sales-date').valueAsDate = now;
+            document.getElementById('sales-time').value = formatTime(now);
+            
+            // 初始化商品列表
+            initProductList();
             
             modal.style.display = 'flex';
-            document.getElementById('add-sales-form').reset();
+            editingSalesId = null;
         }
         
         function editEmployee(employeeId) {
@@ -1562,6 +1870,120 @@
             
             editingInfluencerId = influencerId;
             document.getElementById('add-influencer-modal').style.display = 'flex';
+        }
+        
+        function editSales(salesId) {
+            if (!isAuthenticated) {
+                alert('需要权限验证才能编辑销售记录');
+                showAuthModal();
+                return;
+            }
+            
+            const sale = sales.find(s => s.id === salesId);
+            if (!sale) return;
+            
+            const modal = document.getElementById('add-sales-modal');
+            const title = document.getElementById('sales-modal-title');
+            const influencerSelectGroup = document.getElementById('influencer-select-group');
+            
+            // 设置标题
+            title.textContent = '编辑销售记录';
+            
+            // 判断是在员工详情页还是达人详情页编辑
+            if (currentInfluencerId) {
+                // 在达人详情页编辑
+                influencerSelectGroup.style.display = 'none';
+            } else {
+                // 在员工详情页编辑
+                influencerSelectGroup.style.display = 'block';
+                
+                // 填充达人选择框
+                const select = document.getElementById('sales-influencer-select');
+                select.innerHTML = '';
+                
+                const employeeInfluencers = influencers.filter(inf => inf.employee_id === currentEmployeeId);
+                employeeInfluencers.forEach(influencer => {
+                    const option = document.createElement('option');
+                    option.value = influencer.id;
+                    option.textContent = influencer.name;
+                    if (influencer.id === sale.influencer_id) {
+                        option.selected = true;
+                    }
+                    select.appendChild(option);
+                });
+            }
+            
+            // 填充表单数据
+            document.getElementById('sales-date').value = sale.date;
+            document.getElementById('sales-time').value = sale.time;
+            document.getElementById('sales-commission').value = sale.commission || 0;
+            
+            // 填充商品列表
+            const productList = document.getElementById('product-list');
+            productList.innerHTML = '';
+            
+            if (sale.products && sale.products.length > 0) {
+                sale.products.forEach(product => {
+                    addProductItem(product.name, product.amount);
+                });
+            } else {
+                // 兼容旧数据
+                addProductItem('', sale.amount);
+            }
+            
+            updateTotalAmount();
+            
+            editingSalesId = salesId;
+            modal.style.display = 'flex';
+        }
+        
+        function initProductList() {
+            const productList = document.getElementById('product-list');
+            productList.innerHTML = '';
+            
+            // 添加一个初始商品输入框
+            addProductItem();
+            
+            // 更新总金额
+            updateTotalAmount();
+        }
+        
+        function addProductItem(name = '', amount = '') {
+            const productList = document.getElementById('product-list');
+            const productItem = document.createElement('div');
+            productItem.className = 'product-item';
+            productItem.innerHTML = `
+                <input type="text" class="form-control product-name" placeholder="商品名称" value="${name}">
+                <input type="number" class="form-control product-amount" placeholder="金额" min="0" step="0.01" value="${amount}">
+                <button type="button" class="remove-product">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            productList.appendChild(productItem);
+            
+            // 添加删除事件
+            const removeBtn = productItem.querySelector('.remove-product');
+            removeBtn.addEventListener('click', function() {
+                productItem.remove();
+                updateTotalAmount();
+            });
+            
+            // 添加金额变化事件
+            const amountInput = productItem.querySelector('.product-amount');
+            amountInput.addEventListener('input', updateTotalAmount);
+        }
+        
+        function updateTotalAmount() {
+            const productItems = document.querySelectorAll('.product-item');
+            let total = 0;
+            
+            productItems.forEach(item => {
+                const amount = parseFloat(item.querySelector('.product-amount').value) || 0;
+                total += amount;
+            });
+            
+            document.getElementById('total-amount-display').textContent = `总金额: ¥${total.toLocaleString()}`;
         }
         
         async function saveEmployee() {
@@ -1667,27 +2089,67 @@
             }
             
             const date = document.getElementById('sales-date').value;
-            const amount = parseFloat(document.getElementById('sales-amount').value);
-            const category = document.getElementById('sales-category').value.trim();
+            const time = document.getElementById('sales-time').value;
+            const commission = parseFloat(document.getElementById('sales-commission').value) || 0;
             
-            if (!date || !amount || amount <= 0) {
-                alert('请填写完整的销售信息');
+            if (!date || !time) {
+                alert('请填写完整的销售日期和时间');
                 return;
             }
             
-            const newSale = {
-                id: generateId(),
-                influencer_id: influencerId,
-                date,
-                amount,
-                category: category || '未分类',
-                created_at: new Date().toISOString()
-            };
+            // 获取商品列表
+            const productItems = document.querySelectorAll('.product-item');
+            const products = [];
+            let totalAmount = 0;
             
-            sales.push(newSale);
+            productItems.forEach(item => {
+                const name = item.querySelector('.product-name').value.trim();
+                const amount = parseFloat(item.querySelector('.product-amount').value) || 0;
+                
+                if (name && amount > 0) {
+                    products.push({
+                        name,
+                        amount
+                    });
+                    totalAmount += amount;
+                }
+            });
+            
+            if (products.length === 0) {
+                alert('请至少添加一个有效的商品');
+                return;
+            }
+            
+            let sale;
+            if (editingSalesId) {
+                // 编辑现有销售记录
+                sale = sales.find(s => s.id === editingSalesId);
+                if (sale) {
+                    sale.influencer_id = influencerId;
+                    sale.date = date;
+                    sale.time = time;
+                    sale.amount = totalAmount;
+                    sale.commission = commission;
+                    sale.products = products;
+                }
+            } else {
+                // 添加新销售记录
+                sale = {
+                    id: generateId(),
+                    influencer_id: influencerId,
+                    date,
+                    time,
+                    amount: totalAmount,
+                    commission,
+                    products,
+                    created_at: new Date().toISOString()
+                };
+                
+                sales.push(sale);
+            }
             
             // 保存到 Supabase
-            const { error } = await saveSaleToSupabase(newSale);
+            const { error } = await saveSaleToSupabase(sale);
             if (error) {
                 console.error('保存销售数据失败:', error);
             }
@@ -1702,30 +2164,7 @@
             
             updateStats();
             document.getElementById('add-sales-modal').style.display = 'none';
-        }
-        
-        async function saveCommission() {
-            if (!isAuthenticated) {
-                alert('需要权限验证才能设置提成');
-                showAuthModal();
-                return;
-            }
-            
-            const employee = employees.find(emp => emp.id === currentEmployeeId);
-            if (!employee) return;
-            
-            const commissionAmount = parseFloat(document.getElementById('commission-amount').value) || 0;
-            
-            employee.commission = commissionAmount;
-            
-            // 保存到 Supabase
-            const { error } = await saveEmployeeToSupabase(employee);
-            if (error) {
-                console.error('保存提成数据失败:', error);
-            }
-            
-            alert('提成金额已保存！');
-            renderEmployeeList();
+            editingSalesId = null;
         }
         
         function showDeleteConfirm(type, id) {
@@ -1751,7 +2190,7 @@
             } else if (type === 'sales') {
                 const sale = sales.find(s => s.id === id);
                 title = '删除销售记录';
-                message = `您确定要删除 ${formatDate(sale.date)} 的销售记录 (¥${sale.amount}) 吗？此操作无法撤销。`;
+                message = `您确定要删除 ${formatDate(sale.date)} ${sale.time} 的销售记录 (¥${sale.amount}) 吗？此操作无法撤销。`;
             }
             
             document.getElementById('delete-modal-title').textContent = title;
@@ -1890,29 +2329,31 @@
                 employeeInfluencers.some(inf => inf.id === sale.influencer_id)
             );
             
-            // 计算本月销售额
-            const currentMonth = new Date().getMonth();
-            const currentYear = new Date().getFullYear();
-            const monthlySales = employeeSales.filter(sale => {
-                const saleDate = new Date(sale.date);
-                return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
-            }).reduce((sum, sale) => sum + sale.amount, 0);
+            // 计算筛选日期范围内的销售额
+            const filteredSales = employeeSales.filter(sale => {
+                const saleDate = sale.date;
+                return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+            });
             
-            document.getElementById('employee-total-sales').textContent = `¥${monthlySales.toLocaleString()}`;
-            document.getElementById('total-sales-input').value = `¥${monthlySales.toLocaleString()}`;
+            const totalSales = filteredSales.reduce((sum, sale) => sum + sale.amount, 0);
+            
+            document.getElementById('employee-total-sales').textContent = `¥${totalSales.toLocaleString()}`;
         }
         
         function updateInfluencerStats(influencerId) {
-            // 计算本月销售额
-            const currentMonth = new Date().getMonth();
-            const currentYear = new Date().getFullYear();
-            const monthlySales = sales.filter(sale => 
-                sale.influencer_id === influencerId &&
-                new Date(sale.date).getMonth() === currentMonth &&
-                new Date(sale.date).getFullYear() === currentYear
-            ).reduce((sum, sale) => sum + sale.amount, 0);
+            // 计算筛选日期范围内的销售额
+            const influencerSales = sales.filter(sale => 
+                sale.influencer_id === influencerId
+            );
             
-            document.getElementById('influencer-total-sales').textContent = `¥${monthlySales.toLocaleString()}`;
+            const filteredSales = influencerSales.filter(sale => {
+                const saleDate = sale.date;
+                return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+            });
+            
+            const totalSales = filteredSales.reduce((sum, sale) => sum + sale.amount, 0);
+            
+            document.getElementById('influencer-total-sales').textContent = `¥${totalSales.toLocaleString()}`;
         }
         
         function switchTab(tabName) {
@@ -1933,20 +2374,15 @@
             document.getElementById('totalEmployees').textContent = employees.length;
             document.getElementById('totalInfluencers').textContent = influencers.length;
             
-            // 计算本月总销售额
-            const currentMonth = new Date().getMonth();
-            const currentYear = new Date().getFullYear();
-            const totalMonthlySales = sales.filter(sale => {
-                const saleDate = new Date(sale.date);
-                return saleDate.getMonth() === currentMonth && saleDate.getFullYear() === currentYear;
-            }).reduce((sum, sale) => sum + sale.amount, 0);
+            // 计算筛选日期范围内的总销售额
+            const filteredSales = sales.filter(sale => {
+                const saleDate = sale.date;
+                return (!startDate || saleDate >= startDate) && (!endDate || saleDate <= endDate);
+            });
             
-            document.getElementById('totalSales').textContent = `¥${totalMonthlySales.toLocaleString()}`;
-        }
-        
-        // 替换原来的 saveData 函数，现在数据已经实时保存到 Supabase
-        function saveData() {
-            // 不再需要此函数，因为数据已实时保存到 Supabase
+            const totalSales = filteredSales.reduce((sum, sale) => sum + sale.amount, 0);
+            
+            document.getElementById('totalSales').textContent = `¥${totalSales.toLocaleString()}`;
         }
         
         function generateId() {
@@ -1956,6 +2392,10 @@
         function formatDate(dateString) {
             const date = new Date(dateString);
             return `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getDate().toString().padStart(2, '0')}`;
+        }
+        
+        function formatTime(date) {
+            return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
         }
     </script>
 </body>
