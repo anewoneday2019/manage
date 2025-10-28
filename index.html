@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>员工达人管理系统</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         * {
             margin: 0;
@@ -847,11 +848,17 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // 数据存储
-        let employees = JSON.parse(localStorage.getItem('employees')) || [];
-        let influencers = JSON.parse(localStorage.getItem('influencers')) || [];
-        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        // 初始化 Supabase 客户端
+        const SUPABASE_URL = 'https://nmnwpphpcpiolauscfgg.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tbndwcGhwY3Bpb2xhdXNjZmdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE2MzkyMzAsImV4cCI6MjA3NzIxNTIzMH0.xrZi1h94TDvKZTdB9jziamV7sjNuR-mTNlOvcLYnDjA';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        // 数据存储 - 从 Supabase 获取数据
+        let employees = [];
+        let influencers = [];
+        let sales = [];
         
         // 权限控制
         const AUTH_PASSWORD = "666888";
@@ -870,26 +877,130 @@
         const influencerDetailPage = document.getElementById('influencer-detail-page');
         
         // 初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeApp();
+        document.addEventListener('DOMContentLoaded', async function() {
+            await initializeApp();
             setupEventListeners();
             updateAuthUI();
             renderEmployeeList();
             updateStats();
         });
         
-        function initializeApp() {
-            // 如果没有任何数据，添加示例数据
+        async function initializeApp() {
+            // 从 Supabase 获取数据
+            await fetchData();
+            
+            // 如果没有任何员工数据，添加示例数据
             if (employees.length === 0) {
                 const sampleEmployee = {
                     id: generateId(),
                     name: '张经理',
                     position: '运营经理',
                     commission: 0,
-                    createdAt: new Date().toISOString()
+                    created_at: new Date().toISOString()
                 };
-                employees.push(sampleEmployee);
-                saveData();
+                
+                try {
+                    const { data, error } = await supabase
+                        .from('employees')
+                        .insert([sampleEmployee]);
+                    
+                    if (!error) {
+                        employees.push(sampleEmployee);
+                    }
+                } catch (error) {
+                    console.error('插入示例数据时出错:', error);
+                }
+            }
+        }
+        
+        // 从 Supabase 获取所有数据
+        async function fetchData() {
+            try {
+                // 获取员工数据
+                const { data: employeesData, error: employeesError } = await supabase
+                    .from('employees')
+                    .select('*');
+                
+                if (!employeesError) {
+                    employees = employeesData || [];
+                }
+                
+                // 获取达人数据
+                const { data: influencersData, error: influencersError } = await supabase
+                    .from('influencers')
+                    .select('*');
+                
+                if (!influencersError) {
+                    influencers = influencersData || [];
+                }
+                
+                // 获取销售数据
+                const { data: salesData, error: salesError } = await supabase
+                    .from('sales')
+                    .select('*');
+                
+                if (!salesError) {
+                    sales = salesData || [];
+                }
+            } catch (error) {
+                console.error('获取数据时出错:', error);
+            }
+        }
+        
+        // 保存员工数据到 Supabase
+        async function saveEmployeeToSupabase(employee) {
+            try {
+                const { data, error } = await supabase
+                    .from('employees')
+                    .upsert(employee);
+                
+                return { data, error };
+            } catch (error) {
+                console.error('保存员工数据时出错:', error);
+                return { data: null, error };
+            }
+        }
+        
+        // 保存达人数据到 Supabase
+        async function saveInfluencerToSupabase(influencer) {
+            try {
+                const { data, error } = await supabase
+                    .from('influencers')
+                    .upsert(influencer);
+                
+                return { data, error };
+            } catch (error) {
+                console.error('保存达人数据时出错:', error);
+                return { data: null, error };
+            }
+        }
+        
+        // 保存销售数据到 Supabase
+        async function saveSaleToSupabase(sale) {
+            try {
+                const { data, error } = await supabase
+                    .from('sales')
+                    .upsert(sale);
+                
+                return { data, error };
+            } catch (error) {
+                console.error('保存销售数据时出错:', error);
+                return { data: null, error };
+            }
+        }
+        
+        // 从 Supabase 删除数据
+        async function deleteFromSupabase(table, id) {
+            try {
+                const { data, error } = await supabase
+                    .from(table)
+                    .delete()
+                    .eq('id', id);
+                
+                return { data, error };
+            } catch (error) {
+                console.error('删除数据时出错:', error);
+                return { data: null, error };
             }
         }
         
@@ -1042,9 +1153,9 @@
             
             // 按销售额排序
             const sortedEmployees = filteredEmployees.map(employee => {
-                const employeeInfluencers = influencers.filter(inf => inf.employeeId === employee.id);
+                const employeeInfluencers = influencers.filter(inf => inf.employee_id === employee.id);
                 const employeeSales = sales.filter(sale => 
-                    employeeInfluencers.some(inf => inf.id === sale.influencerId)
+                    employeeInfluencers.some(inf => inf.id === sale.influencer_id)
                 );
                 
                 // 计算本月销售额
@@ -1062,7 +1173,7 @@
             }).sort((a, b) => b.monthlySales - a.monthlySales);
             
             sortedEmployees.forEach((employee, index) => {
-                const employeeInfluencers = influencers.filter(inf => inf.employeeId === employee.id);
+                const employeeInfluencers = influencers.filter(inf => inf.employee_id === employee.id);
                 
                 const employeeItem = document.createElement('div');
                 employeeItem.className = 'employee-item';
@@ -1145,7 +1256,7 @@
             const influencerList = document.getElementById('influencer-list');
             influencerList.innerHTML = '';
             
-            const employeeInfluencers = influencers.filter(inf => inf.employeeId === employeeId);
+            const employeeInfluencers = influencers.filter(inf => inf.employee_id === employeeId);
             
             if (employeeInfluencers.length === 0) {
                 influencerList.innerHTML = `
@@ -1163,7 +1274,7 @@
                 const currentMonth = new Date().getMonth();
                 const currentYear = new Date().getFullYear();
                 const influencerSales = sales.filter(sale => 
-                    sale.influencerId === influencer.id && 
+                    sale.influencer_id === influencer.id && 
                     new Date(sale.date).getMonth() === currentMonth &&
                     new Date(sale.date).getFullYear() === currentYear
                 );
@@ -1241,9 +1352,9 @@
             const salesList = document.getElementById('sales-list');
             salesList.innerHTML = '';
             
-            const employeeInfluencers = influencers.filter(inf => inf.employeeId === employeeId);
+            const employeeInfluencers = influencers.filter(inf => inf.employee_id === employeeId);
             const employeeSales = sales.filter(sale => 
-                employeeInfluencers.some(inf => inf.id === sale.influencerId)
+                employeeInfluencers.some(inf => inf.id === sale.influencer_id)
             ).sort((a, b) => new Date(b.date) - new Date(a.date));
             
             if (employeeSales.length === 0) {
@@ -1258,7 +1369,7 @@
             }
             
             employeeSales.forEach(sale => {
-                const influencer = influencers.find(inf => inf.id === sale.influencerId);
+                const influencer = influencers.find(inf => inf.id === sale.influencer_id);
                 const saleItem = document.createElement('div');
                 saleItem.className = 'sales-item';
                 
@@ -1299,7 +1410,7 @@
             const salesList = document.getElementById('influencer-sales-list');
             salesList.innerHTML = '';
             
-            const influencerSales = sales.filter(sale => sale.influencerId === influencerId)
+            const influencerSales = sales.filter(sale => sale.influencer_id === influencerId)
                 .sort((a, b) => new Date(b.date) - new Date(a.date));
             
             if (influencerSales.length === 0) {
@@ -1400,7 +1511,7 @@
                 const select = document.getElementById('sales-influencer-select');
                 select.innerHTML = '';
                 
-                const employeeInfluencers = influencers.filter(inf => inf.employeeId === currentEmployeeId);
+                const employeeInfluencers = influencers.filter(inf => inf.employee_id === currentEmployeeId);
                 employeeInfluencers.forEach(influencer => {
                     const option = document.createElement('option');
                     option.value = influencer.id;
@@ -1453,7 +1564,7 @@
             document.getElementById('add-influencer-modal').style.display = 'flex';
         }
         
-        function saveEmployee() {
+        async function saveEmployee() {
             const name = document.getElementById('employee-name-input').value.trim();
             const position = document.getElementById('employee-position-input').value.trim();
             
@@ -1462,34 +1573,40 @@
                 return;
             }
             
+            let employee;
             if (editingEmployeeId) {
                 // 编辑现有员工
-                const index = employees.findIndex(emp => emp.id === editingEmployeeId);
-                if (index !== -1) {
-                    employees[index].name = name;
-                    employees[index].position = position || '未设置';
+                employee = employees.find(emp => emp.id === editingEmployeeId);
+                if (employee) {
+                    employee.name = name;
+                    employee.position = position || '未设置';
                 }
             } else {
                 // 添加新员工
-                const newEmployee = {
+                employee = {
                     id: generateId(),
                     name,
                     position: position || '未设置',
                     commission: 0,
-                    createdAt: new Date().toISOString()
+                    created_at: new Date().toISOString()
                 };
                 
-                employees.push(newEmployee);
+                employees.push(employee);
             }
             
-            saveData();
+            // 保存到 Supabase
+            const { error } = await saveEmployeeToSupabase(employee);
+            if (error) {
+                console.error('保存员工数据失败:', error);
+            }
+            
             renderEmployeeList();
             updateStats();
             document.getElementById('add-employee-modal').style.display = 'none';
             editingEmployeeId = null;
         }
         
-        function saveInfluencer() {
+        async function saveInfluencer() {
             const name = document.getElementById('influencer-name-input').value.trim();
             const platform = document.getElementById('influencer-platform').value;
             const followers = parseInt(document.getElementById('influencer-followers').value) || 0;
@@ -1499,36 +1616,42 @@
                 return;
             }
             
+            let influencer;
             if (editingInfluencerId) {
                 // 编辑现有达人
-                const index = influencers.findIndex(inf => inf.id === editingInfluencerId);
-                if (index !== -1) {
-                    influencers[index].name = name;
-                    influencers[index].platform = platform;
-                    influencers[index].followers = followers;
+                influencer = influencers.find(inf => inf.id === editingInfluencerId);
+                if (influencer) {
+                    influencer.name = name;
+                    influencer.platform = platform;
+                    influencer.followers = followers;
                 }
             } else {
                 // 添加新达人
-                const newInfluencer = {
+                influencer = {
                     id: generateId(),
                     name,
                     platform,
                     followers,
-                    employeeId: currentEmployeeId,
-                    createdAt: new Date().toISOString()
+                    employee_id: currentEmployeeId,
+                    created_at: new Date().toISOString()
                 };
                 
-                influencers.push(newInfluencer);
+                influencers.push(influencer);
             }
             
-            saveData();
+            // 保存到 Supabase
+            const { error } = await saveInfluencerToSupabase(influencer);
+            if (error) {
+                console.error('保存达人数据失败:', error);
+            }
+            
             renderInfluencerList(currentEmployeeId);
             updateStats();
             document.getElementById('add-influencer-modal').style.display = 'none';
             editingInfluencerId = null;
         }
         
-        function saveSales() {
+        async function saveSales() {
             let influencerId;
             
             if (currentInfluencerId) {
@@ -1554,15 +1677,20 @@
             
             const newSale = {
                 id: generateId(),
-                influencerId,
+                influencer_id: influencerId,
                 date,
                 amount,
                 category: category || '未分类',
-                createdAt: new Date().toISOString()
+                created_at: new Date().toISOString()
             };
             
             sales.push(newSale);
-            saveData();
+            
+            // 保存到 Supabase
+            const { error } = await saveSaleToSupabase(newSale);
+            if (error) {
+                console.error('保存销售数据失败:', error);
+            }
             
             if (currentInfluencerId) {
                 updateInfluencerStats(currentInfluencerId);
@@ -1576,7 +1704,7 @@
             document.getElementById('add-sales-modal').style.display = 'none';
         }
         
-        function saveCommission() {
+        async function saveCommission() {
             if (!isAuthenticated) {
                 alert('需要权限验证才能设置提成');
                 showAuthModal();
@@ -1589,7 +1717,12 @@
             const commissionAmount = parseFloat(document.getElementById('commission-amount').value) || 0;
             
             employee.commission = commissionAmount;
-            saveData();
+            
+            // 保存到 Supabase
+            const { error } = await saveEmployeeToSupabase(employee);
+            if (error) {
+                console.error('保存提成数据失败:', error);
+            }
             
             alert('提成金额已保存！');
             renderEmployeeList();
@@ -1626,21 +1759,30 @@
             document.getElementById('confirm-delete-modal').style.display = 'flex';
         }
         
-        function confirmDelete() {
+        async function confirmDelete() {
             if (!deleteItem) return;
             
             const { type, id } = deleteItem;
             
             if (type === 'employee') {
                 // 删除员工及其关联的达人和销售记录
-                const employeeInfluencers = influencers.filter(inf => inf.employeeId === id);
+                const employeeInfluencers = influencers.filter(inf => inf.employee_id === id);
                 const influencerIds = employeeInfluencers.map(inf => inf.id);
                 
-                // 删除销售记录
-                sales = sales.filter(sale => !influencerIds.includes(sale.influencerId));
-                // 删除达人
-                influencers = influencers.filter(inf => inf.employeeId !== id);
-                // 删除员工
+                try {
+                    // 从 Supabase 删除数据
+                    for (const influencerId of influencerIds) {
+                        await supabase.from('sales').delete().eq('influencer_id', influencerId);
+                    }
+                    await supabase.from('influencers').delete().eq('employee_id', id);
+                    await supabase.from('employees').delete().eq('id', id);
+                } catch (error) {
+                    console.error('删除员工数据时出错:', error);
+                }
+                
+                // 更新本地数据
+                sales = sales.filter(sale => !influencerIds.includes(sale.influencer_id));
+                influencers = influencers.filter(inf => inf.employee_id !== id);
                 employees = employees.filter(emp => emp.id !== id);
                 
                 if (currentEmployeeId === id) {
@@ -1648,7 +1790,15 @@
                 }
             } else if (type === 'influencer') {
                 // 删除达人及其销售记录
-                sales = sales.filter(sale => sale.influencerId !== id);
+                try {
+                    await supabase.from('sales').delete().eq('influencer_id', id);
+                    await supabase.from('influencers').delete().eq('id', id);
+                } catch (error) {
+                    console.error('删除达人数据时出错:', error);
+                }
+                
+                // 更新本地数据
+                sales = sales.filter(sale => sale.influencer_id !== id);
                 influencers = influencers.filter(inf => inf.id !== id);
                 
                 if (currentInfluencerId === id) {
@@ -1656,6 +1806,13 @@
                 }
             } else if (type === 'sales') {
                 // 删除销售记录
+                try {
+                    await supabase.from('sales').delete().eq('id', id);
+                } catch (error) {
+                    console.error('删除销售数据时出错:', error);
+                }
+                
+                // 更新本地数据
                 sales = sales.filter(sale => sale.id !== id);
                 
                 if (currentInfluencerId) {
@@ -1667,7 +1824,6 @@
                 }
             }
             
-            saveData();
             renderEmployeeList();
             updateStats();
             document.getElementById('confirm-delete-modal').style.display = 'none';
@@ -1729,9 +1885,9 @@
         }
         
         function updateEmployeeStats(employeeId) {
-            const employeeInfluencers = influencers.filter(inf => inf.employeeId === employeeId);
+            const employeeInfluencers = influencers.filter(inf => inf.employee_id === employeeId);
             const employeeSales = sales.filter(sale => 
-                employeeInfluencers.some(inf => inf.id === sale.influencerId)
+                employeeInfluencers.some(inf => inf.id === sale.influencer_id)
             );
             
             // 计算本月销售额
@@ -1751,7 +1907,7 @@
             const currentMonth = new Date().getMonth();
             const currentYear = new Date().getFullYear();
             const monthlySales = sales.filter(sale => 
-                sale.influencerId === influencerId &&
+                sale.influencer_id === influencerId &&
                 new Date(sale.date).getMonth() === currentMonth &&
                 new Date(sale.date).getFullYear() === currentYear
             ).reduce((sum, sale) => sum + sale.amount, 0);
@@ -1788,10 +1944,9 @@
             document.getElementById('totalSales').textContent = `¥${totalMonthlySales.toLocaleString()}`;
         }
         
+        // 替换原来的 saveData 函数，现在数据已经实时保存到 Supabase
         function saveData() {
-            localStorage.setItem('employees', JSON.stringify(employees));
-            localStorage.setItem('influencers', JSON.stringify(influencers));
-            localStorage.setItem('sales', JSON.stringify(sales));
+            // 不再需要此函数，因为数据已实时保存到 Supabase
         }
         
         function generateId() {
